@@ -337,12 +337,11 @@ async function submit() {
   align-items: start;
   padding: 96px 24px 72px;
   background-color: var(--paper);
-  background-image:
-    var(--obj-login-texture),
-    repeating-linear-gradient(to bottom, var(--scan) 0 1px, transparent 1px 4px);
-  background-size:
-    300px 300px,
-    100% 4px;
+  background-image: radial-gradient(
+    ellipse 70% 60% at 50% 42%,
+    var(--accent-soft) 0%,
+    transparent 72%
+  );
 }
 
 /* 说明栏贴在卡片左侧，本身不参与卡片居中 */
@@ -407,29 +406,30 @@ async function submit() {
 /* 登录页没有页头，这里单独给一份同尺寸的 46px 胶囊 */
 .lang-switch {
   display: inline-flex;
-  height: 46px;
-  border: 2px solid var(--red);
+  height: 36px;
+  border: 1px solid var(--ink-a28);
   border-radius: 999px;
   overflow: hidden;
+  background: var(--card);
 }
 
 .lang-switch__btn {
-  padding: 0 20px;
-  font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 700;
+  padding: 0 14px;
+  font-family: var(--font-code);
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
   background: transparent;
   color: var(--accent-text);
 }
 
 .lang-switch__btn + .lang-switch__btn {
-  border-left: 2px solid var(--red);
+  border-left: 1px solid var(--ink-a22);
 }
 
 .lang-switch__btn.is-on {
-  background: var(--chip-on-bg);
-  color: var(--chip-on-ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .register-card {
@@ -437,10 +437,10 @@ async function submit() {
   width: 480px;
   max-width: 100%;
   padding: 34px 40px 30px;
-  border: 2px solid var(--red);
-  border-radius: 10px;
+  border: 1px solid var(--ink-a22);
+  border-radius: var(--radius-xl);
   background: var(--card);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-3);
 }
 
 .register-card__mark {
@@ -457,9 +457,10 @@ async function submit() {
 }
 
 .register-card__brand {
-  font-family: var(--font-display);
-  font-size: 34px;
-  font-weight: 400;
+  font-family: var(--font-brand);
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
   line-height: 1.1;
   text-align: center;
   color: var(--ink);
@@ -484,7 +485,7 @@ async function submit() {
 
 .register-card__badge {
   padding: 2px 8px;
-  border: 1.5px solid var(--red);
+  border: 1px solid var(--ink-a28);
   border-radius: 999px;
   font-size: 10px;
   font-weight: 700;
@@ -500,7 +501,7 @@ async function submit() {
 .field__label {
   display: block;
   margin-bottom: 6px;
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -514,14 +515,28 @@ async function submit() {
 
 .field__input {
   width: 100%;
-  height: 48px;
+  height: 50px;
   padding: 0 14px;
-  border: 1.5px solid var(--red);
-  border-radius: 6px;
-  background: var(--card);
+  border: 1px solid var(--ink-a28);
+  border-radius: var(--radius-md);
+  background: var(--field);
   color: var(--ink);
   font-family: var(--font-ui);
   font-size: 15px;
+  transition:
+    border-color var(--dur-2) var(--ease-in-out),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+
+.field__input:hover {
+  border-color: var(--ink-faint);
+}
+
+.field__input:focus,
+.field__input:focus-visible {
+  outline: none;
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
 .field__control .field__input {
@@ -533,8 +548,7 @@ async function submit() {
 }
 
 .field__input:focus {
-  outline: 3px solid var(--amber);
-  outline-offset: 1px;
+  outline: none;
 }
 
 .field__eye {
@@ -568,8 +582,8 @@ async function submit() {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1.5px dashed var(--line-soft);
-  border-radius: 6px;
+  border: 1px dashed var(--ink-a28);
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--ink-soft);
   font-family: var(--font-ui);
@@ -593,19 +607,19 @@ async function submit() {
   height: 54px;
   margin-top: 18px;
   padding: 0;
-  border-color: var(--red);
-  border-radius: 8px;
+  border: 1px solid var(--btn-primary-border);
+  border-radius: 999px;
   font-family: var(--font-ui);
   font-size: 17px;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   text-transform: none;
-  box-shadow: 3px 3px 0 var(--ink-a28);
+  box-shadow: var(--shadow-2);
 }
 
 .register-submit:hover {
-  transform: none;
-  box-shadow: 3px 3px 0 var(--ink-a28);
+  transform: translate3d(0, -1px, 0);
+  box-shadow: var(--shadow-3);
 }
 
 .register-link {
@@ -626,7 +640,7 @@ async function submit() {
   bottom: 44px;
   left: 50%;
   transform: translateX(-50%);
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: 11px;
   letter-spacing: 0.08em;
   color: var(--ink-soft);

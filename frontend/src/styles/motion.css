@@ -1,0 +1,136 @@
+/* ============================================================
+   动效层：全站的运动语言
+   ------------------------------------------------------------
+   这一层不写任何色值（D057 / D080），节奏全部取 tokens.css 的
+   --ease-* / --dur-*。只放三类东西：
+     1. 页面转场（RouterView 的 Transition 类名）
+     2. 进场编排（.reveal / .line-mask，配 --i 做错峰）
+     3. 可复用的装饰动画（浮动、呼吸）
+   组件内部的交互过渡（吸附、展开）写在各自的 scoped 里，
+   但缓动与时长仍然只引用令牌，不要在这里之外再写 cubic-bezier。
+   ============================================================ */
+
+/* ---------------- 1. 页面转场 ----------------
+   新页从下方 14px 处淡入、旧页原地淡出，两页并行：
+   旧页必须脱流（absolute）钉在页头下方，否则首页这种「一屏」页离场时
+   页脚会先跳上来再被新页顶回去。位移只走 transform，不改文档流高度。 */
+
+.page-enter-active {
+  transition:
+    opacity var(--dur-3) var(--ease-out),
+    transform var(--dur-3) var(--ease-out);
+}
+
+.page-leave-active {
+  position: absolute;
+  inset: var(--header-h) 0 auto 0;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-2) var(--ease-in-out),
+    transform var(--dur-2) var(--ease-in-out);
+}
+
+.page-enter-from {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+}
+
+.page-leave-to {
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+}
+
+/* ---------------- 2. 进场编排 ----------------
+   .reveal：整块从下方浮起；用 style="--i: 2" 排第几位出场。
+   .line-mask：标题逐行揭幕——外层裁掉溢出，内层从下方升起。
+   两者都只动 transform / opacity。fill 用 backwards 而不是 both：
+   动画结束后把 transform 交还给组件自己的 hover 过渡，
+   否则 forwards 会把 hover 位移一直压住。 */
+
+.reveal {
+  animation: rise-in var(--dur-4) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+.line-mask {
+  display: block;
+  overflow: hidden;
+  /* 行高很紧时字脚会被裁掉一截：底部留 0.18em 的余量，再用负 margin 抵回来 */
+  padding-bottom: 0.18em;
+  margin-bottom: -0.18em;
+}
+
+.line-mask > * {
+  display: block;
+  animation: line-up var(--dur-4) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+
+/* ---------------- 3. 装饰动画 ---------------- */
+
+/* 画出来的物件（插画瓦片）轻轻悬浮：只动 6px，相位用负延迟错开 */
+.float {
+  animation: float-y 7s var(--ease-in-out) infinite;
+  animation-delay: calc(var(--i, 0) * -1.3s);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* 光标点、录制点这类「活着」的小方块 */
+.pulse {
+  animation: blink 1.4s steps(2, jump-none) infinite;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes line-up {
+  from {
+    transform: translate3d(0, 112%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes header-in {
+  from {
+    transform: translate3d(0, -100%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* 装饰动画对「减少动效」一律让路：全局重置在 components.css 已经把时长压到 0，
+   这里再把无限循环的装饰直接关掉，避免 0.001ms 的循环空转。 */
+@media (prefers-reduced-motion: reduce) {
+  .float,
+  .pulse {
+    animation: none;
+  }
+}

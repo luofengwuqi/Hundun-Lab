@@ -307,7 +307,7 @@ watch(() => [props.slug, props.id], load)
   border: 2px solid var(--line);
   border-radius: 8px;
   background: var(--paper-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-weight: 700;
   font-size: 40px;
 }
@@ -476,7 +476,7 @@ watch(() => [props.slug, props.id], load)
   margin: 0;
   padding: 6px 12px;
   border: 1.5px solid var(--tag-line);
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;

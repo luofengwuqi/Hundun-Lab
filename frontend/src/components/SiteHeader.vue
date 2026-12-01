@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { LOCALE_LABELS, setLocale } from '@/i18n'
@@ -33,6 +33,61 @@ function isActive(item) {
   if (item.to === '/') return route.path === '/'
   return route.path.startsWith(item.to)
 }
+
+/* ---------- 滑动指示器 ----------
+   选中态不再由每个链接自己画底色，而是一枚共享的「胶囊」在链接之间滑过去：
+   换页时它从旧位置滑到新位置，两条链接之间因此有了连续性。
+   胶囊的位置靠量 DOM（链接宽度随文案与语言变，CSS 猜不出来），
+   所以换页、换语言、改窗口、字体加载完都要重量一次。 */
+const navEl = ref(null)
+const pill = ref({ x: 0, y: 0, w: 0, h: 0, ready: false })
+
+function movePill() {
+  const nav = navEl.value
+  const active = nav?.querySelector('.site-nav__link.is-active')
+  if (!nav || !active) {
+    pill.value.ready = false
+    return
+  }
+  pill.value = {
+    x: active.offsetLeft,
+    y: active.offsetTop,
+    w: active.offsetWidth,
+    h: active.offsetHeight,
+    ready: true,
+  }
+}
+
+function schedulePill() {
+  requestAnimationFrame(() => {
+    nextTick(movePill)
+  })
+}
+
+const pillStyle = computed(() => ({
+  transform: `translate3d(${pill.value.x}px, ${pill.value.y}px, 0)`,
+  width: `${pill.value.w}px`,
+  height: `${pill.value.h}px`,
+  opacity: pill.value.ready ? 1 : 0,
+}))
+
+let resizeObserver = null
+
+onMounted(() => {
+  movePill()
+  resizeObserver = new ResizeObserver(movePill)
+  resizeObserver.observe(navEl.value)
+  document.fonts?.ready.then(movePill)
+  window.addEventListener('resize', movePill)
+})
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  window.removeEventListener('resize', movePill)
+})
+
+watch(() => route.fullPath, schedulePill)
+watch(locale, schedulePill)
 
 function closeMenu() {
   menuOpen.value = false
@@ -77,7 +132,8 @@ async function handleLogout() {
         <span class="brand__text">HUNDUN<em>LAB</em></span>
       </RouterLink>
 
-      <nav class="site-nav" :aria-label="t('nav.home')">
+      <nav ref="navEl" class="site-nav" :aria-label="t('nav.home')">
+        <span class="site-nav__pill" aria-hidden="true" :style="pillStyle"></span>
         <template v-for="item in navItems" :key="item.to">
           <span v-if="item.disabled" class="site-nav__link is-disabled" :title="t('common.empty')">
             {{ item.label }}
@@ -142,77 +198,83 @@ async function handleLogout() {
     </div>
 
     <!-- 窄屏抽屉：导航 + 语言 + 登录态都收在这里，宽屏隐藏 -->
-    <div v-if="menuOpen" id="site-drawer" class="drawer">
-      <nav class="drawer__nav" :aria-label="t('nav.menu')">
-        <template v-for="item in navItems" :key="item.to">
-          <span v-if="item.disabled" class="drawer__link is-disabled">{{ item.label }}</span>
-          <RouterLink
-            v-else
-            :to="item.to"
-            class="drawer__link"
-            :class="{ 'is-active': isActive(item) }"
-          >
-            {{ item.label }}
+    <Transition name="drawer">
+      <div v-if="menuOpen" id="site-drawer" class="drawer">
+        <nav class="drawer__nav" :aria-label="t('nav.menu')">
+          <template v-for="item in navItems" :key="item.to">
+            <span v-if="item.disabled" class="drawer__link is-disabled">{{ item.label }}</span>
+            <RouterLink
+              v-else
+              :to="item.to"
+              class="drawer__link"
+              :class="{ 'is-active': isActive(item) }"
+            >
+              {{ item.label }}
+            </RouterLink>
+          </template>
+        </nav>
+
+        <div class="drawer__foot">
+          <div class="lang-switch" role="group" :aria-label="t('nav.language')">
+            <button
+              type="button"
+              class="lang-switch__btn"
+              :class="{ 'is-on': locale === 'zh' }"
+              @click="switchLocale('zh')"
+            >
+              {{ LOCALE_LABELS.zh }}
+            </button>
+            <button
+              type="button"
+              class="lang-switch__btn"
+              :class="{ 'is-on': locale === 'en' }"
+              @click="switchLocale('en')"
+            >
+              {{ LOCALE_LABELS.en }}
+            </button>
+          </div>
+
+          <RouterLink v-if="canEnterAdmin" to="/admin" class="btn btn--ghost btn--sm">
+            {{ t('nav.admin') }}
           </RouterLink>
-        </template>
-      </nav>
-
-      <div class="drawer__foot">
-        <div class="lang-switch" role="group" :aria-label="t('nav.language')">
           <button
+            v-if="session.isLoggedIn"
             type="button"
-            class="lang-switch__btn"
-            :class="{ 'is-on': locale === 'zh' }"
-            @click="switchLocale('zh')"
+            class="btn btn--ghost btn--sm"
+            @click="handleLogout"
           >
-            {{ LOCALE_LABELS.zh }}
+            {{ t('nav.logout') }}
           </button>
-          <button
-            type="button"
-            class="lang-switch__btn"
-            :class="{ 'is-on': locale === 'en' }"
-            @click="switchLocale('en')"
-          >
-            {{ LOCALE_LABELS.en }}
-          </button>
+          <RouterLink v-else to="/login" class="btn btn--primary btn--sm">{{
+            t('nav.login')
+          }}</RouterLink>
         </div>
-
-        <RouterLink v-if="canEnterAdmin" to="/admin" class="btn btn--ghost btn--sm">
-          {{ t('nav.admin') }}
-        </RouterLink>
-        <button
-          v-if="session.isLoggedIn"
-          type="button"
-          class="btn btn--ghost btn--sm"
-          @click="handleLogout"
-        >
-          {{ t('nav.logout') }}
-        </button>
-        <RouterLink v-else to="/login" class="btn btn--primary btn--sm">{{
-          t('nav.login')
-        }}</RouterLink>
       </div>
-    </div>
+    </Transition>
   </header>
 </template>
 
 <style scoped>
-/* 尺寸与配色按 M0b 原型 proto.css 校准：90px 高、纸底偏深、主色描边、圆胶囊导航。
-   D043：全站头部只有这一份，别在页面里另写一套。 */
+/* D043：全站头部只有这一份，别在页面里另写一套。
+   现代版：72px 高、纸底磨砂（backdrop-filter）、一条发丝线收底；
+   主色不再铺满整条底边，只留在品牌字与胶囊上。 */
 .site-header {
   position: fixed;
   inset: 0 0 auto 0;
   height: var(--header-h);
-  z-index: 50;
-  background: var(--paper-2);
-  border-bottom: 2px solid var(--red);
+  z-index: var(--z-header);
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid var(--ink-a22);
+  animation: header-in var(--dur-3) var(--ease-out) both;
 }
 
 .site-header__inner {
   height: 100%;
   display: flex;
   align-items: center;
-  gap: 28px 44px;
+  gap: 24px 40px;
 }
 
 /* 品牌图形标：docs/design/logo/hundun-lab-mark-plain.svg，内联后随 currentColor 上色 */
@@ -225,10 +287,15 @@ async function handleLogout() {
 
 .brand__mark {
   display: block;
-  width: 54px;
-  height: 54px;
+  width: 36px;
+  height: 36px;
   flex: none;
   color: var(--accent-text);
+  transition: transform var(--dur-3) var(--ease-spring);
+}
+
+.brand:hover .brand__mark {
+  transform: rotate(-10deg) scale(1.06);
 }
 
 .brand__mark svg {
@@ -238,10 +305,10 @@ async function handleLogout() {
 }
 
 .brand__text {
-  font-family: var(--font-mono);
+  font-family: var(--font-brand);
   font-weight: 700;
-  font-size: 22px;
-  letter-spacing: 0.06em;
+  font-size: 20px;
+  letter-spacing: 0.01em;
   color: var(--ink);
 }
 
@@ -250,31 +317,59 @@ async function handleLogout() {
   color: var(--accent-text);
 }
 
+/* ---------- 主导航与滑动胶囊 ---------- */
+
 .site-nav {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
   flex: 1;
+  height: 100%;
+}
+
+/* 胶囊是导航里唯一一块「选中底色」：链接自己不再画底，只负责文字变色 */
+.site-nav__pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 999px;
+  background: var(--chip-on-bg);
+  border: 1px solid var(--chip-on-border);
+  box-shadow: var(--shadow-1);
+  pointer-events: none;
+  transition:
+    transform var(--dur-2) var(--ease-out),
+    width var(--dur-2) var(--ease-out),
+    opacity var(--dur-2) var(--ease-out);
 }
 
 .site-nav__link {
-  padding: 9px 22px;
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  border: 2px solid transparent;
+  position: relative;
+  z-index: 1;
+  padding: 7px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
   border-radius: 999px;
-  color: var(--accent-text);
+  color: var(--ink-soft);
+  transition:
+    color var(--dur-2) var(--ease-in-out),
+    background-color var(--dur-2) var(--ease-in-out);
 }
 
 .site-nav__link:hover {
+  color: var(--ink);
   background: var(--accent-soft);
 }
 
 .site-nav__link.is-active {
-  background: var(--chip-on-bg);
-  border-color: var(--chip-on-border);
   color: var(--chip-on-ink);
+}
+
+.site-nav__link.is-active:hover {
+  background: none;
 }
 
 .site-nav__link.is-disabled {
@@ -289,13 +384,13 @@ async function handleLogout() {
   flex: none;
 }
 
-/* 页头里的登录／退出按原型的 46px 方块；颜色仍走 --btn-primary-* 令牌 */
+/* 页头里的登录／退出：36px 高的圆角块；颜色仍走 --btn-primary-* 令牌 */
 .site-header__actions .btn--sm {
-  height: 46px;
-  padding: 0 18px;
-  border-color: var(--red);
-  border-radius: 8px;
-  font-size: 15px;
+  height: 36px;
+  padding: 0 16px;
+  border-color: var(--btn-primary-border);
+  border-radius: 999px;
+  font-size: 13.5px;
 }
 
 .whoami {
@@ -310,24 +405,26 @@ async function handleLogout() {
 /* 原型是 46px 高的圆胶囊「中 / EN」；Vue 要真切换，所以保留两个按钮 */
 .lang-switch {
   display: inline-flex;
-  height: 46px;
-  border: 2px solid var(--red);
+  height: 36px;
+  border: 1px solid var(--ink-a28);
   border-radius: 999px;
   overflow: hidden;
+  background: var(--card);
 }
 
 .lang-switch__btn {
-  padding: 0 20px;
-  font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 700;
+  padding: 0 14px;
+  font-family: var(--font-code);
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
   background: transparent;
   color: var(--accent-text);
+  transition: background-color var(--dur-2) var(--ease-in-out);
 }
 
 .lang-switch__btn + .lang-switch__btn {
-  border-left: 2px solid var(--red);
+  border-left: 1px solid var(--ink-a22);
 }
 
 .lang-switch__btn.is-on {
@@ -335,15 +432,20 @@ async function handleLogout() {
   color: var(--chip-on-ink);
 }
 
+.site-header__actions .lang-switch__btn.is-on {
+  background: var(--ink);
+  color: var(--paper);
+}
+
 /* 汉堡按钮：宽屏不出现，窄屏才接管导航 */
 .menu-btn {
   display: none;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--ink-a28);
+  border-radius: 10px;
   background: var(--card);
   cursor: pointer;
 }
@@ -360,7 +462,8 @@ async function handleLogout() {
   background: var(--ink);
 }
 
-/* 抽屉：贴在页头下沿，整块纸底盖住内容，不做半透明以免字压字 */
+/* ---------- 窄屏抽屉 ---------- */
+
 .drawer {
   display: none;
   position: fixed;
@@ -368,11 +471,24 @@ async function handleLogout() {
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 45;
+  z-index: var(--z-drawer);
   padding: 16px 20px 26px;
   overflow-y: auto;
   background: var(--paper);
-  border-top: 2px solid var(--line);
+  border-top: 1px solid var(--ink-a22);
+}
+
+.drawer-enter-active,
+.drawer-leave-active {
+  transition:
+    opacity var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-out);
+}
+
+.drawer-enter-from,
+.drawer-leave-to {
+  opacity: 0;
+  transform: translate3d(0, -14px, 0);
 }
 
 .drawer__nav {
@@ -381,10 +497,15 @@ async function handleLogout() {
 
 .drawer__link {
   display: block;
-  padding: 13px 4px;
-  font-size: 16px;
+  padding: 14px 12px;
+  font-size: 17px;
   font-weight: 600;
-  border-bottom: 1px solid var(--ink-faint);
+  border-radius: var(--radius-md);
+  border-bottom: 1px solid var(--ink-a22);
+}
+
+.drawer__link:hover {
+  background: var(--accent-soft);
 }
 
 .drawer__link.is-active {

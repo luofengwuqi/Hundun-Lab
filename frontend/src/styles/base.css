@@ -40,7 +40,22 @@ a:hover,
 a:active,
 a:focus {
   text-decoration: none;
+}
+
+/* 键盘焦点环：只认 :focus-visible，鼠标点击不闪。
+   没有可见焦点，键盘用户在货架、抽屉、表单之间就是盲走。 */
+:focus {
   outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--chip-on-bg);
+  color: var(--chip-on-ink);
 }
 
 img {
@@ -97,17 +112,10 @@ html {
 
 body {
   background-color: var(--paper);
-  /* 网点 + 扫描线两层纸感质地；不参与阅读，只在空白处提供质感（M0b 原型 01） */
-  background-image:
-    radial-gradient(var(--dot) 1px, transparent 1px),
-    repeating-linear-gradient(to bottom, var(--scan) 0 1px, transparent 1px 4px);
-  background-size:
-    4px 4px,
-    100% 4px;
   color: var(--ink);
   font-family: var(--font-ui);
   font-size: 16px;
-  line-height: 1.7;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   /* 掌机插图带轻微旋转，允许它溢出但不允许把页面撑宽 */
   overflow-x: hidden;
@@ -131,14 +139,29 @@ h2,
 h3,
 h4 {
   font-weight: 800;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+/* 标题两行等长、正文避免孤字；老浏览器忽略这两行即可 */
+h1,
+h2 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* 通栏：把区块从版心里溢到窗口两边（分隔线、货架） */
+.bleed {
+  margin-inline: calc(50% - 50vw);
 }
 
 .kicker {
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: 12px;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-faint);
 }
@@ -150,13 +173,13 @@ h4 {
   gap: 12px;
 }
 
-/* 标题左侧的像素方块，用重复的短横线做「扫描」质感 */
+/* 标题左侧的主色方块（公开站的区块标记） */
 .section-title::before {
   content: '';
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
   background: var(--red);
-  box-shadow: 0 0 0 2px var(--ink);
   flex: none;
 }
 

@@ -5,22 +5,24 @@
    tokens.css 里的语义令牌承担，所以这里看不到 [data-theme] 判断。
    ============================================================ */
 
-/* ---------------- 像素卡片与按钮 ---------------- */
+/* ---------------- 卡片 / 按钮 / 标签（现代编辑感） ----------------
+   细描边 + 分层柔影 + 12–18px 圆角。像素硬影只留给登录／注册的复刻页，
+   那里直接引用 --shadow-pixel-*，不走这几个类。 */
 
 .card {
   background: var(--card);
-  border: 2px solid var(--line);
-  box-shadow: var(--shadow-pixel);
-  border-radius: var(--radius);
+  border: 1px solid var(--ink-a22);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
   position: relative;
   transition:
-    transform 0.16s ease,
-    box-shadow 0.16s ease;
+    transform var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
 }
 
 .card--interactive:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: var(--shadow-pixel-lg);
+  transform: translate3d(0, -2px, 0);
+  box-shadow: var(--shadow-3);
 }
 
 .btn {
@@ -28,40 +30,43 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 18px;
-  border: 2px solid var(--line);
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--ink-a28);
   background: var(--card);
-  box-shadow: var(--shadow-pixel-sm);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-  border-radius: var(--radius);
-  transition:
-    transform 0.1s ease,
-    box-shadow 0.1s ease,
-    background-color 0.15s ease;
+  box-shadow: var(--shadow-1);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   white-space: nowrap;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  transition:
+    transform var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out),
+    background-color var(--dur-2) var(--ease-in-out),
+    border-color var(--dur-2) var(--ease-in-out),
+    color var(--dur-2) var(--ease-in-out);
 }
 
 .btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: var(--shadow-pixel);
+  transform: translate3d(0, -1px, 0);
+  border-color: var(--line);
+  box-shadow: var(--shadow-2);
 }
 
-/* 按下时把阴影收掉，模拟实体按键被压下去 */
+/* 按下时落回去，像真的按了一下 */
 .btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: var(--shadow-pixel-xs);
+  transform: translate3d(0, 0, 0);
+  box-shadow: var(--shadow-1);
 }
 
 .btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
   transform: none;
-  box-shadow: var(--shadow-pixel-sm);
+  box-shadow: none;
 }
 
 /* 主按钮：浅色是朱红实心块；深色由令牌换成绿描边 + 白字 + 淡绿底（D087） */
@@ -69,19 +74,43 @@
   background: var(--btn-primary-bg);
   border-color: var(--btn-primary-border);
   color: var(--btn-primary-ink);
+  box-shadow: var(--shadow-2);
 }
 
 .btn--primary:hover {
   background: var(--btn-primary-bg-hover);
+  box-shadow: var(--shadow-3);
+}
+
+.btn--primary:active {
+  box-shadow: var(--shadow-1);
 }
 
 .btn--ghost {
   background: transparent;
+  box-shadow: none;
+}
+
+.btn--ghost:hover {
+  background: var(--accent-soft);
+  border-color: var(--ink-a28);
+  box-shadow: none;
 }
 
 .btn--sm {
-  padding: 7px 12px;
-  font-size: 12px;
+  height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+/* 大号行动点：扉页、空态这类「整页只有一件事可点」的位置 */
+.btn--lg {
+  height: 52px;
+  padding: 0 28px;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 14px;
 }
 
 /* ---------------- 标签 / 徽标 ---------------- */
@@ -90,14 +119,15 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 9px;
-  border: 1.5px solid var(--tag-line);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--ink-a22);
+  font-family: var(--font-code);
+  font-size: 12px;
+  letter-spacing: 0.02em;
   background: var(--paper-2);
-  border-radius: var(--radius);
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
 .tag--red {
@@ -163,7 +193,8 @@
 /* ---------------- 工具类 ---------------- */
 
 .mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
+  font-size: 0.92em;
 }
 
 .muted {

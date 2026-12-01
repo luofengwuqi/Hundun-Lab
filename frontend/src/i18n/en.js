@@ -45,6 +45,13 @@ export default {
     noSoftware: 'Software is being prepared.',
   },
   software: {
+    // List page (/software): cover-style heading + shelf (SoftwareShelf)
+    shelfIndex: '02 / Shelf',
+    shelfHint: 'Drag the shelf or use the arrow keys to browse; select a cartridge for details.',
+    shelfPrev: 'Previous',
+    shelfNext: 'Next',
+    shelfClose: 'Close',
+    indexTitle: 'All software',
     back: 'All software',
     overview: 'Overview',
     features: 'Features',

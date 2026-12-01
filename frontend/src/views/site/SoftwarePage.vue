@@ -162,6 +162,26 @@ async function copyChecksum(text) {
 
 const slug = computed(() => String(route.params.slug || ''))
 
+/**
+ * 区块连号：简介 / 特性 / 截图都可能是空的（后台没填就不显示），
+ * 编号按「实际会出现的区块」顺排，页面上不会出现 01 直接跳到 03。
+ */
+const sections = computed(() => {
+  const d = detail.value
+  return [
+    { key: 'overview', show: introParagraphs.value.length > 0 },
+    { key: 'features', show: !!d?.features?.length },
+    { key: 'screenshots', show: !!d?.screenshots?.length },
+    { key: 'releases', show: true },
+  ]
+    .filter((section) => section.show)
+    .map((section, i) => ({ ...section, no: String(i + 1).padStart(2, '0') }))
+})
+
+function noOf(key) {
+  return sections.value.find((section) => section.key === key)?.no || ''
+}
+
 onMounted(() => load(slug.value))
 watch(
   () => slug.value,
@@ -173,28 +193,30 @@ watch(
 
 <template>
   <div class="software-page">
-    <div class="container detail-wrap">
-      <p v-if="loading" class="muted mono">{{ t('common.loading') }}</p>
+    <div class="container detail">
+      <p v-if="loading" class="state mono">{{ t('common.loading') }}</p>
 
-      <div v-else-if="notFound" class="empty-state card">
+      <div v-else-if="notFound" class="state state--card reveal">
+        <span class="state__code mono">404</span>
         <p>{{ t('software.notFound') }}</p>
-        <RouterLink to="/software" class="btn btn--sm">{{ t('software.back') }}</RouterLink>
+        <RouterLink to="/software" class="btn btn--primary">{{ t('software.back') }}</RouterLink>
       </div>
 
-      <div v-else-if="failed" class="empty-state card">
+      <div v-else-if="failed" class="state state--card reveal">
+        <span class="state__code mono">500</span>
         <p>{{ t('common.error') }}</p>
-        <button type="button" class="btn btn--sm" @click="load(slug)">
-          {{ t('common.retry') }}
-        </button>
+        <button type="button" class="btn" @click="load(slug)">{{ t('common.retry') }}</button>
       </div>
 
       <template v-else-if="detail">
-        <RouterLink to="/software" class="back-link mono">← {{ t('software.back') }}</RouterLink>
+        <RouterLink to="/software" class="crumb mono reveal" style="--i: 0">
+          ← {{ t('software.back') }}
+        </RouterLink>
 
-        <!-- 顶部：名称 + 下载入口 -->
-        <header class="detail-head">
-          <div class="detail-head__copy">
-            <div class="detail-head__tags">
+        <!-- 扉页：编号 + 巨字名称 + 下载入口；右侧是跟着滚动的规格卡 -->
+        <header class="hero" :class="{ 'hero--cover': detail.coverUrl }">
+          <div class="hero__copy">
+            <div class="hero__tags reveal" style="--i: 1">
               <span v-if="latestRelease" class="tag tag--red mono"
                 >v{{ latestRelease.version }}</span
               >
@@ -202,23 +224,23 @@ watch(
                 {{ t(`platform.${p.platform}`) }}
               </span>
             </div>
-            <h1 class="detail-head__title">{{ name }}</h1>
-            <p class="detail-head__tagline">{{ tagline }}</p>
+            <h1 class="hero__title reveal" style="--i: 1">{{ name }}</h1>
+            <p class="hero__tagline reveal" style="--i: 2">{{ tagline }}</p>
 
-            <div class="detail-head__actions">
+            <div class="hero__actions reveal" style="--i: 3">
               <button
                 v-if="primaryAsset"
                 type="button"
-                class="btn btn--primary"
+                class="btn btn--primary btn--lg"
                 :disabled="busyAssetId === primaryAsset.id"
                 @click="startDownload(primaryAsset)"
               >
                 {{
                   busyAssetId === primaryAsset.id ? t('download.preparing') : t('software.download')
                 }}
-                <span class="mono detail-head__size">{{ formatSize(primaryAsset.fileSize) }}</span>
+                <span class="mono hero__size">{{ formatSize(primaryAsset.fileSize) }}</span>
               </button>
-              <span v-if="!session.isLoggedIn" class="muted detail-head__hint">
+              <span v-if="!session.isLoggedIn" class="muted hero__hint">
                 {{ t('software.downloadHint') }}
               </span>
             </div>
@@ -228,14 +250,18 @@ watch(
             </p>
           </div>
 
-          <div class="detail-head__side card">
+          <figure v-if="detail.coverUrl" class="hero__cover reveal" style="--i: 2">
+            <img :src="detail.coverUrl" :alt="name" />
+          </figure>
+
+          <aside class="hero__side reveal" style="--i: 3">
             <dl>
               <div v-if="detail.license">
-                <dt class="kicker">{{ t('software.license') }}</dt>
+                <dt>{{ t('software.license') }}</dt>
                 <dd class="mono">{{ detail.license }}</dd>
               </div>
               <div v-if="repoLinks.length">
-                <dt class="kicker">{{ t('software.repo') }}</dt>
+                <dt>{{ t('software.repo') }}</dt>
                 <dd>
                   <ul class="repo-list">
                     <li v-for="link in repoLinks" :key="link.url" class="repo-list__item">
@@ -248,18 +274,21 @@ watch(
                 </dd>
               </div>
               <div v-if="detail.techStack.length">
-                <dt class="kicker">{{ t('software.techStack') }}</dt>
+                <dt>{{ t('software.techStack') }}</dt>
                 <dd class="tech">
                   <span v-for="tech in detail.techStack" :key="tech" class="tag">{{ tech }}</span>
                 </dd>
               </div>
             </dl>
-          </div>
+          </aside>
         </header>
 
         <!-- 简介 -->
         <section v-if="introParagraphs.length" class="block">
-          <h2 class="section-title">{{ t('software.overview') }}</h2>
+          <div class="block__head">
+            <span class="block__no mono">{{ noOf('overview') }}</span>
+            <h2>{{ t('software.overview') }}</h2>
+          </div>
           <div class="prose block__body">
             <p v-for="(para, i) in introParagraphs" :key="i">{{ para }}</p>
           </div>
@@ -267,10 +296,16 @@ watch(
 
         <!-- 功能特性 -->
         <section v-if="detail.features.length" class="block">
-          <h2 class="section-title">{{ t('software.features') }}</h2>
+          <div class="block__head">
+            <span class="block__no mono">{{ noOf('features') }}</span>
+            <h2>{{ t('software.features') }}</h2>
+          </div>
           <div class="feature-grid">
-            <article v-for="(f, i) in detail.features" :key="i" class="feature card">
-              <span class="feature__icon" aria-hidden="true">{{ f.icon }}</span>
+            <article v-for="(f, i) in detail.features" :key="i" class="feature">
+              <div class="feature__top">
+                <span class="mono feature__no">{{ String(i + 1).padStart(2, '0') }}</span>
+                <span class="feature__icon" aria-hidden="true">{{ f.icon }}</span>
+              </div>
               <h3 class="feature__title">{{ localized(f.titleZh, f.titleEn) }}</h3>
               <p class="feature__desc">{{ localized(f.descZh, f.descEn) }}</p>
             </article>
@@ -279,14 +314,19 @@ watch(
 
         <!-- 截图（后台没上传就不显示这一块，不留空壳） -->
         <section v-if="detail.screenshots.length" class="block">
-          <h2 class="section-title">{{ t('software.screenshots') }}</h2>
+          <div class="block__head">
+            <span class="block__no mono">{{ noOf('screenshots') }}</span>
+            <h2>{{ t('software.screenshots') }}</h2>
+          </div>
           <div class="shots">
-            <figure v-for="(s, i) in detail.screenshots" :key="i" class="shot card">
-              <img
-                :src="s.imageUrl"
-                :alt="localized(s.captionZh, s.captionEn) || name"
-                loading="lazy"
-              />
+            <figure v-for="(s, i) in detail.screenshots" :key="i" class="shot">
+              <div class="shot__frame">
+                <img
+                  :src="s.imageUrl"
+                  :alt="localized(s.captionZh, s.captionEn) || name"
+                  loading="lazy"
+                />
+              </div>
               <figcaption class="mono">{{ localized(s.captionZh, s.captionEn) }}</figcaption>
             </figure>
           </div>
@@ -294,53 +334,61 @@ watch(
 
         <!-- 版本记录 -->
         <section class="block">
-          <h2 class="section-title">{{ t('software.releases') }}</h2>
+          <div class="block__head">
+            <span class="block__no mono">{{ noOf('releases') }}</span>
+            <h2>{{ t('software.releases') }}</h2>
+          </div>
 
           <p v-if="!detail.releases.length" class="muted">{{ t('software.noRelease') }}</p>
 
-          <div v-for="release in detail.releases" :key="release.id" class="release card">
-            <header class="release__head">
-              <h3 class="mono">v{{ release.version }}</h3>
+          <div v-for="release in detail.releases" :key="release.id" class="release">
+            <div class="release__ver">
+              <span class="mono release__num">v{{ release.version }}</span>
               <span class="tag">{{ release.channel }}</span>
-              <span class="mono release__date">{{ formatDate(release.publishedAt) }}</span>
-            </header>
-
-            <div v-if="release.notesZh || release.notesEn" class="release__notes prose">
-              <p>{{ localized(release.notesZh, release.notesEn) }}</p>
             </div>
 
-            <p v-if="!release.assets.length" class="muted release__empty">
-              {{ t('software.noAsset') }}
-            </p>
+            <div class="release__body">
+              <span class="mono release__date">{{ formatDate(release.publishedAt) }}</span>
 
-            <ul v-else class="assets">
-              <li v-for="asset in release.assets" :key="asset.id" class="assets__row">
-                <div class="assets__info">
-                  <span class="assets__label mono">{{ assetLabel(asset) }}</span>
-                  <span class="assets__file mono">{{ asset.fileName }}</span>
-                </div>
-                <div class="assets__meta mono">
-                  <span>{{ formatSize(asset.fileSize) }}</span>
+              <div v-if="release.notesZh || release.notesEn" class="release__notes prose">
+                <p>{{ localized(release.notesZh, release.notesEn) }}</p>
+              </div>
+
+              <p v-if="!release.assets.length" class="muted release__empty">
+                {{ t('software.noAsset') }}
+              </p>
+
+              <ul v-else class="assets">
+                <li v-for="asset in release.assets" :key="asset.id" class="assets__row">
+                  <div class="assets__info">
+                    <span class="assets__label mono">{{ assetLabel(asset) }}</span>
+                    <span class="assets__file mono">{{ asset.fileName }}</span>
+                  </div>
+                  <div class="assets__meta mono">
+                    <span>{{ formatSize(asset.fileSize) }}</span>
+                    <button
+                      v-if="asset.sha256"
+                      type="button"
+                      class="assets__sha"
+                      :title="asset.sha256"
+                      @click="copyChecksum(asset.sha256)"
+                    >
+                      {{ asset.sha256.slice(0, 12) }}…
+                    </button>
+                  </div>
                   <button
-                    v-if="asset.sha256"
                     type="button"
-                    class="assets__sha"
-                    :title="asset.sha256"
-                    @click="copyChecksum(asset.sha256)"
+                    class="btn btn--sm"
+                    :disabled="busyAssetId === asset.id"
+                    @click="startDownload(asset)"
                   >
-                    {{ asset.sha256.slice(0, 12) }}…
+                    {{
+                      busyAssetId === asset.id ? t('download.preparing') : t('software.download')
+                    }}
                   </button>
-                </div>
-                <button
-                  type="button"
-                  class="btn btn--sm"
-                  :disabled="busyAssetId === asset.id"
-                  @click="startDownload(asset)"
-                >
-                  {{ busyAssetId === asset.id ? t('download.preparing') : t('software.download') }}
-                </button>
-              </li>
-            </ul>
+                </li>
+              </ul>
+            </div>
           </div>
         </section>
 
@@ -354,91 +402,223 @@ watch(
 </template>
 
 <style scoped>
-.detail-wrap {
-  padding: 40px 0 80px;
+.software-page {
+  padding-bottom: var(--space-4);
 }
 
-.back-link {
-  font-size: 12px;
-  color: var(--ink-faint);
-  letter-spacing: 0.08em;
+.detail {
+  padding-top: clamp(24px, 4vh, 44px);
 }
 
-.back-link:hover {
+.state {
+  padding: 32px 0;
+  font-size: 14px;
+}
+
+.state--card {
+  margin-top: clamp(24px, 8vh, 96px);
+  padding: clamp(28px, 5vh, 48px);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+  background: var(--card);
+  border: 1px solid var(--ink-a22);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-3);
+  font-size: 18px;
+}
+
+.state__code {
+  font-size: clamp(48px, 7vw, 88px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
   color: var(--accent-text);
 }
 
-.detail-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
-  gap: 36px;
-  margin-top: 18px;
-  padding-bottom: 36px;
-  border-bottom: 2px solid var(--line);
+.crumb {
+  display: inline-block;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  transition:
+    color var(--dur-1) var(--ease-out),
+    transform var(--dur-2) var(--ease-out);
 }
 
-.detail-head__tags {
+.crumb:hover {
+  color: var(--accent-text);
+  transform: translate3d(-6px, 0, 0);
+}
+
+/* ---------- 扉页 ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.5fr);
+  gap: 40px;
+  margin-top: 18px;
+  padding-bottom: clamp(32px, 5vh, 56px);
+  border-bottom: 1px solid var(--ink-a28);
+}
+
+.hero--cover {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 0.5fr);
+}
+
+.hero__tags {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.detail-head__title {
-  font-size: clamp(30px, 4.6vw, 48px);
-  margin-top: 14px;
+.hero__title {
+  margin-top: 16px;
+  font-family: var(--font-brand);
+  font-size: clamp(52px, 6.4vw, 96px);
+  line-height: 0.98;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--ink);
 }
 
-.detail-head__tagline {
-  margin-top: 10px;
-  font-size: 17px;
+.hero__tagline {
+  margin-top: 18px;
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.7;
   color: var(--ink-soft);
+  max-width: 30em;
 }
 
-.detail-head__actions {
+.hero__actions {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-top: 24px;
+  gap: 18px;
+  margin-top: 30px;
   flex-wrap: wrap;
 }
 
-.detail-head__size {
-  font-size: 11px;
-  opacity: 0.85;
+/* 下载键沿用扉页主按钮：52px 高、主色描边、右下 3px 硬影 */
+.hero__actions .btn--lg {
+  height: clamp(44px, 5.08vh, 52px);
+  padding: 0 28px;
+  border: 1px solid var(--btn-primary-border);
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  box-shadow: var(--shadow-2);
+  transition:
+    transform var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out),
+    background-color var(--dur-2) var(--ease-in-out);
 }
 
-.detail-head__hint {
+.hero__actions .btn--lg:hover:not(:disabled) {
+  transform: translate3d(0, -2px, 0);
+  box-shadow: var(--shadow-3);
+}
+
+.hero__actions .btn--lg:active:not(:disabled) {
+  transform: none;
+  box-shadow: var(--shadow-1);
+}
+
+.hero__size {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.hero__hint {
   font-size: 13px;
 }
 
-.detail-head__side {
-  padding: 20px;
+.hero__cover {
+  margin: 0;
+  align-self: center;
+  border: 1px solid var(--ink-a22);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: var(--shadow-3);
+  transition: transform var(--dur-4) var(--ease-out);
+}
+
+.hero__cover:hover {
+  transform: scale(1.02) rotate(-0.6deg);
+}
+
+.hero__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 规格卡：跟着滚动，长页面里仓库与许可证始终在手边 */
+.hero__side {
   align-self: start;
+  position: sticky;
+  top: calc(var(--header-h) + 24px);
+  padding: 24px 24px 20px;
+  background: var(--card);
+  border: 1px solid var(--ink-a22);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
 }
 
-.detail-head__side dl {
+.hero__side::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 24px;
+  width: 56px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--red);
+}
+
+.hero__side dl {
   display: grid;
-  gap: 16px;
+  gap: 18px;
 }
 
-.detail-head__side a {
+.hero__side dt {
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 6px;
+}
+
+.hero__side dd {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.hero__side a {
   color: var(--accent-text);
   font-size: 13px;
   word-break: break-all;
+}
+
+.hero__side a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .tech {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 6px;
 }
 
 /* 仓库地址（D101）：0..n 条，一条一行；标签在前，地址在后，地址可折行 */
 .repo-list {
   display: grid;
   gap: 8px;
-  margin-top: 6px;
   list-style: none;
 }
 
@@ -466,89 +646,195 @@ watch(
   color: var(--accent-text);
 }
 
+/* ---------- 区块：通栏编号 + 标题 ---------- */
 .block {
-  margin-top: 48px;
+  margin-top: clamp(40px, 6vh, 72px);
+}
+
+.block__head {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ink-a28);
+}
+
+.block__no {
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  color: var(--accent-text);
+}
+
+.block__head h2 {
+  font-family: var(--font-brand);
+  font-size: clamp(26px, 2.6vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--ink);
 }
 
 .block__body {
-  margin-top: 18px;
+  margin-top: 22px;
   max-width: min(68ch, 100%);
+  font-size: 17px;
+  line-height: 1.9;
 }
 
+/* ---------- 功能特性 ---------- */
 .feature-grid {
-  margin-top: 20px;
+  margin-top: 26px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 18px;
 }
 
 .feature {
-  padding: 18px;
+  position: relative;
+  padding: 22px 22px 20px;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--ink-a22);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+  transition:
+    transform var(--dur-2) var(--ease-spring),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+
+.feature:hover {
+  transform: translate3d(0, -4px, 0);
+  box-shadow: var(--shadow-3);
+}
+
+.feature::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 22px;
+  width: 36px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.feature:hover::before {
+  transform: scaleX(1);
+}
+
+.feature__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.feature__no {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
 }
 
 .feature__icon {
   font-size: 22px;
   line-height: 1;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--paper-2);
+  border: 1px solid var(--ink-a22);
 }
 
 .feature__title {
-  margin-top: 10px;
-  font-size: 16px;
+  margin-top: 22px;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
 }
 
 .feature__desc {
-  margin-top: 6px;
-  font-size: 14px;
+  margin-top: 8px;
+  font-size: 14.5px;
+  line-height: 1.75;
   color: var(--ink-soft);
 }
 
+/* ---------- 截图 ---------- */
 .shots {
-  margin-top: 20px;
+  margin-top: 26px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 18px;
 }
 
 .shot {
-  overflow: hidden;
+  margin: 0;
 }
 
-.shot img {
+.shot__frame {
+  overflow: hidden;
+  border: 1px solid var(--ink-a22);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  box-shadow: var(--shadow-2);
+}
+
+.shot__frame img {
+  display: block;
   width: 100%;
-  border-bottom: 2px solid var(--line);
+  transition: transform var(--dur-4) var(--ease-out);
+}
+
+.shot:hover img {
+  transform: scale(1.04);
 }
 
 .shot figcaption {
-  padding: 8px 12px;
+  margin-top: 10px;
   font-size: 12px;
+  letter-spacing: 0.06em;
   color: var(--ink-faint);
 }
 
+/* ---------- 版本记录：左版本号、右内容 ---------- */
 .release {
-  margin-top: 18px;
-  padding: 18px;
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ink-a22);
 }
 
-.release__head {
+.release__ver {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
 }
 
-.release__head h3 {
-  font-size: 18px;
+.release__num {
+  font-family: var(--font-brand);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
 }
 
 .release__date {
-  margin-left: auto;
   font-size: 12px;
   color: var(--ink-faint);
 }
 
 .release__notes {
   margin-top: 10px;
-  font-size: 14px;
+  font-size: 14.5px;
+  line-height: 1.8;
   white-space: pre-line;
 }
 
@@ -559,7 +845,6 @@ watch(
 
 .assets {
   margin-top: 14px;
-  border-top: 1px dashed var(--line-soft);
 }
 
 .assets__row {
@@ -568,7 +853,7 @@ watch(
   align-items: center;
   gap: 16px;
   padding: 12px 0;
-  border-bottom: 1px dashed var(--line-faint);
+  border-bottom: 1px solid var(--ink-a22);
 }
 
 .assets__info {
@@ -600,10 +885,13 @@ watch(
 }
 
 .assets__sha {
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: 11px;
   border-bottom: 1px dotted var(--ink-faint);
   cursor: pointer;
+  transition:
+    color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out);
 }
 
 .assets__sha:hover {
@@ -611,23 +899,37 @@ watch(
   border-color: var(--red);
 }
 
-.empty-state {
-  margin-top: 60px;
-  padding: 32px;
-  text-align: center;
-  display: grid;
-  gap: 16px;
-  justify-items: center;
+@media (max-width: 1120px) {
+  .hero,
+  .hero--cover {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .hero__cover {
+    max-width: 560px;
+  }
+
+  .hero__side {
+    position: static;
+  }
 }
 
 @media (max-width: 860px) {
-  .detail-head {
+  .release {
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    gap: 12px;
   }
+
+  .release__ver {
+    flex-direction: row;
+    align-items: center;
+  }
+
   .assets__row {
     grid-template-columns: minmax(0, 1fr) auto;
   }
+
   .assets__meta {
     grid-column: 1 / -1;
   }

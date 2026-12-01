@@ -5,6 +5,10 @@
  * 这一轮只换版式骨架，已落地的逻辑一律保留：软件列表走真接口、加载／失败／空态、
  * i18n 双语、RouterLink 路由。原型里的静态假数据不搬，主产品卡用接口第一条填充。
  * 插画的所有色值已收敛到 styles/tokens.css 的 --obj-art-* 实物令牌。
+ *
+ * 进场编排（motion.css 的 .reveal / .line-mask / .float）：标题两行逐行揭幕，
+ * 插画、导语、行动点、货架依次跟上；瓦片常年轻轻悬浮。全部只动 transform，
+ * 不碰文档流——一屏约束（六档视口 scrollHeight === innerHeight）不受影响。
  */
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -52,13 +56,18 @@ onMounted(load)
     <section class="hero">
       <div class="hero__text">
         <h1 class="hero__title">
-          {{ t('home.heroLine1') }}<br />{{ t('home.heroLine2') }}<span class="hero__dot"></span>
+          <span class="line-mask" style="--i: 0"
+            ><span>{{ t('home.heroLine1') }}</span></span
+          >
+          <span class="line-mask" style="--i: 1">
+            <span>{{ t('home.heroLine2') }}<span class="hero__dot pulse"></span></span>
+          </span>
         </h1>
-        <p class="hero__lead">
+        <p class="hero__lead reveal" style="--i: 3">
           {{ t('home.heroLead1') }}
           <b>{{ t('home.heroLead2') }}</b>
         </p>
-        <div class="hero__actions">
+        <div class="hero__actions reveal" style="--i: 4">
           <RouterLink to="/software" class="btn btn--primary">{{
             t('home.heroPrimary')
           }}</RouterLink>
@@ -66,7 +75,7 @@ onMounted(load)
         </div>
       </div>
 
-      <figure class="hero__art">
+      <figure class="hero__art reveal" style="--i: 2">
         <svg viewBox="0 0 662 408" role="img" :aria-label="t('home.artLabel')">
           <g transform="translate(30 4)">
             <defs>
@@ -81,169 +90,186 @@ onMounted(load)
               </filter>
             </defs>
             <g filter="url(#tileShadow)">
-              <g transform="translate(16 296)">
-                <path
-                  d="M0 26 L28 12 L56 26 L28 40 Z"
-                  fill="var(--obj-art-yellow)"
-                  stroke="var(--ink)"
-                  stroke-width="1.6"
-                />
-                <path
-                  d="M0 26 L28 40 L28 68 L0 54 Z"
-                  fill="var(--obj-art-yellow-2)"
-                  stroke="var(--ink)"
-                  stroke-width="1.6"
-                />
-                <path
-                  d="M56 26 L28 40 L28 68 L56 54 Z"
-                  fill="var(--obj-art-yellow-3)"
-                  stroke="var(--ink)"
-                  stroke-width="1.6"
-                />
-              </g>
-              <g transform="translate(10 342)">
-                <path
-                  d="M0 26 L28 12 L56 26 L28 40 Z"
-                  fill="var(--obj-art-green)"
-                  stroke="var(--ink)"
-                  stroke-width="1.6"
-                />
-                <path
-                  d="M0 26 L28 40 L28 68 L0 54 Z"
-                  fill="var(--obj-art-green-2)"
-                  stroke="var(--ink)"
-                  stroke-width="1.6"
-                />
-                <path
-                  d="M56 26 L28 40 L28 68 L56 54 Z"
-                  fill="var(--teal)"
-                  stroke="var(--ink)"
-                  stroke-width="1.6"
-                />
-              </g>
-            </g>
-            <g filter="url(#tileShadow)">
-              <rect
-                x="126"
-                y="34"
-                width="150"
-                height="150"
-                fill="var(--paper)"
-                stroke="var(--ink)"
-                stroke-width="1.6"
-              />
-              <path
-                d="M126 184 L140 196 L290 196 L276 184 Z"
-                fill="var(--obj-art-tan)"
-                stroke="var(--ink)"
-                stroke-width="1.6"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M276 34 L290 46 L290 196 L276 184 Z"
-                fill="var(--obj-art-tan-2)"
-                stroke="var(--ink)"
-                stroke-width="1.6"
-                stroke-linejoin="round"
-              />
-              <g fill="none" stroke="var(--obj-art-red)" stroke-width="8">
-                <path d="M172 88 H232 V148 H172 Z" />
-              </g>
-              <rect x="204" y="120" width="28" height="28" fill="var(--obj-art-red)" />
-              <rect x="172" y="88" width="24" height="24" fill="var(--obj-art-red)" opacity="0" />
-            </g>
-            <g filter="url(#tileShadow)">
-              <rect
-                x="330"
-                y="16"
-                width="164"
-                height="164"
-                fill="var(--obj-art-red)"
-                stroke="var(--ink)"
-                stroke-width="1.6"
-              />
-              <path
-                d="M330 180 L344 194 L494 194 L494 180 Z"
-                fill="var(--obj-art-red-deep)"
-                stroke="var(--ink)"
-                stroke-width="1.6"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M494 16 L508 30 L508 194 L494 180 Z"
-                fill="var(--obj-art-red-mid)"
-                stroke="var(--ink)"
-                stroke-width="1.6"
-                stroke-linejoin="round"
-              />
-              <circle cx="412" cy="98" r="42" fill="none" stroke="var(--paper)" stroke-width="7" />
-              <path
-                d="M390 100 a22 22 0 0 1 44 0"
-                fill="none"
-                stroke="var(--paper)"
-                stroke-width="7"
-                stroke-linecap="round"
-              />
-              <circle cx="412" cy="100" r="8" fill="var(--paper)" />
-            </g>
-            <g filter="url(#tileShadow)">
-              <rect
-                x="112"
-                y="222"
-                width="150"
-                height="150"
-                fill="var(--paper)"
-                stroke="var(--ink)"
-                stroke-width="1.6"
-              />
-              <path
-                d="M112 372 L126 384 L276 384 L262 372 Z"
-                fill="var(--obj-art-tan)"
-                stroke="var(--ink)"
-                stroke-width="1.6"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M262 222 L276 234 L276 384 L262 372 Z"
-                fill="var(--obj-art-tan-2)"
-                stroke="var(--ink)"
-                stroke-width="1.6"
-                stroke-linejoin="round"
-              />
-              <rect x="154" y="264" width="66" height="66" fill="var(--obj-art-red)" />
-              <g stroke="var(--paper)" stroke-width="9" stroke-linecap="square">
-                <path d="M170 280 L204 314" />
-                <path d="M204 280 L170 314" />
+              <g class="float" style="--i: 0">
+                <g transform="translate(16 296)">
+                  <path
+                    d="M0 26 L28 12 L56 26 L28 40 Z"
+                    fill="var(--obj-art-yellow)"
+                    stroke="var(--ink)"
+                    stroke-width="1.6"
+                  />
+                  <path
+                    d="M0 26 L28 40 L28 68 L0 54 Z"
+                    fill="var(--obj-art-yellow-2)"
+                    stroke="var(--ink)"
+                    stroke-width="1.6"
+                  />
+                  <path
+                    d="M56 26 L28 40 L28 68 L56 54 Z"
+                    fill="var(--obj-art-yellow-3)"
+                    stroke="var(--ink)"
+                    stroke-width="1.6"
+                  />
+                </g>
+                <g transform="translate(10 342)">
+                  <path
+                    d="M0 26 L28 12 L56 26 L28 40 Z"
+                    fill="var(--obj-art-green)"
+                    stroke="var(--ink)"
+                    stroke-width="1.6"
+                  />
+                  <path
+                    d="M0 26 L28 40 L28 68 L0 54 Z"
+                    fill="var(--obj-art-green-2)"
+                    stroke="var(--ink)"
+                    stroke-width="1.6"
+                  />
+                  <path
+                    d="M56 26 L28 40 L28 68 L56 54 Z"
+                    fill="var(--teal)"
+                    stroke="var(--ink)"
+                    stroke-width="1.6"
+                  />
+                </g>
               </g>
             </g>
             <g filter="url(#tileShadow)">
-              <rect
-                x="326"
-                y="204"
-                width="168"
-                height="168"
-                fill="var(--obj-art-red)"
-                stroke="var(--ink)"
-                stroke-width="1.6"
-              />
-              <path
-                d="M326 372 L340 386 L494 386 L494 372 Z"
-                fill="var(--obj-art-red-deep)"
-                stroke="var(--ink)"
-                stroke-width="1.6"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M494 204 L508 218 L508 386 L494 372 Z"
-                fill="var(--obj-art-red-mid)"
-                stroke="var(--ink)"
-                stroke-width="1.6"
-                stroke-linejoin="round"
-              />
-              <g fill="none" stroke="var(--paper)" stroke-width="6">
-                <rect x="364" y="242" width="92" height="92" />
-                <path d="M364 273h92M364 304h92M395 242v92M426 242v92" />
-                <path d="M364 334 L456 242" stroke-width="7" />
+              <g class="float" style="--i: 1">
+                <rect
+                  x="126"
+                  y="34"
+                  width="150"
+                  height="150"
+                  fill="var(--paper)"
+                  stroke="var(--ink)"
+                  stroke-width="1.6"
+                />
+                <path
+                  d="M126 184 L140 196 L290 196 L276 184 Z"
+                  fill="var(--obj-art-tan)"
+                  stroke="var(--ink)"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M276 34 L290 46 L290 196 L276 184 Z"
+                  fill="var(--obj-art-tan-2)"
+                  stroke="var(--ink)"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                />
+                <g fill="none" stroke="var(--obj-art-red)" stroke-width="8">
+                  <path d="M172 88 H232 V148 H172 Z" />
+                </g>
+                <rect x="204" y="120" width="28" height="28" fill="var(--obj-art-red)" />
+                <rect x="172" y="88" width="24" height="24" fill="var(--obj-art-red)" opacity="0" />
+              </g>
+            </g>
+            <g filter="url(#tileShadow)">
+              <g class="float" style="--i: 2">
+                <rect
+                  x="330"
+                  y="16"
+                  width="164"
+                  height="164"
+                  fill="var(--obj-art-red)"
+                  stroke="var(--ink)"
+                  stroke-width="1.6"
+                />
+                <path
+                  d="M330 180 L344 194 L494 194 L494 180 Z"
+                  fill="var(--obj-art-red-deep)"
+                  stroke="var(--ink)"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M494 16 L508 30 L508 194 L494 180 Z"
+                  fill="var(--obj-art-red-mid)"
+                  stroke="var(--ink)"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                />
+                <circle
+                  cx="412"
+                  cy="98"
+                  r="42"
+                  fill="none"
+                  stroke="var(--paper)"
+                  stroke-width="7"
+                />
+                <path
+                  d="M390 100 a22 22 0 0 1 44 0"
+                  fill="none"
+                  stroke="var(--paper)"
+                  stroke-width="7"
+                  stroke-linecap="round"
+                />
+                <circle cx="412" cy="100" r="8" fill="var(--paper)" />
+              </g>
+            </g>
+            <g filter="url(#tileShadow)">
+              <g class="float" style="--i: 3">
+                <rect
+                  x="112"
+                  y="222"
+                  width="150"
+                  height="150"
+                  fill="var(--paper)"
+                  stroke="var(--ink)"
+                  stroke-width="1.6"
+                />
+                <path
+                  d="M112 372 L126 384 L276 384 L262 372 Z"
+                  fill="var(--obj-art-tan)"
+                  stroke="var(--ink)"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M262 222 L276 234 L276 384 L262 372 Z"
+                  fill="var(--obj-art-tan-2)"
+                  stroke="var(--ink)"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                />
+                <rect x="154" y="264" width="66" height="66" fill="var(--obj-art-red)" />
+                <g stroke="var(--paper)" stroke-width="9" stroke-linecap="square">
+                  <path d="M170 280 L204 314" />
+                  <path d="M204 280 L170 314" />
+                </g>
+              </g>
+            </g>
+            <g filter="url(#tileShadow)">
+              <g class="float" style="--i: 4">
+                <rect
+                  x="326"
+                  y="204"
+                  width="168"
+                  height="168"
+                  fill="var(--obj-art-red)"
+                  stroke="var(--ink)"
+                  stroke-width="1.6"
+                />
+                <path
+                  d="M326 372 L340 386 L494 386 L494 372 Z"
+                  fill="var(--obj-art-red-deep)"
+                  stroke="var(--ink)"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M494 204 L508 218 L508 386 L494 372 Z"
+                  fill="var(--obj-art-red-mid)"
+                  stroke="var(--ink)"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                />
+                <g fill="none" stroke="var(--paper)" stroke-width="6">
+                  <rect x="364" y="242" width="92" height="92" />
+                  <path d="M364 273h92M364 304h92M395 242v92M426 242v92" />
+                  <path d="M364 334 L456 242" stroke-width="7" />
+                </g>
               </g>
             </g>
             <g filter="url(#tileShadow)">
@@ -318,15 +344,14 @@ onMounted(load)
 
     <!-- 软件与实验：一张主产品卡 + 两张实验状态卡 -->
     <section class="shelf" id="shelf">
-      <div class="shelf__head">
+      <div class="shelf__head reveal" style="--i: 5">
         <h2>{{ t('home.shelfTitle') }}</h2>
         <span class="v3-mono">{{ t('home.shelfIndex') }}</span>
       </div>
 
       <div class="shelf__grid">
-        <article class="product">
+        <article class="product reveal" style="--i: 6">
           <div class="product__tape"></div>
-          <div class="product__fold"></div>
           <span class="v3-mono product__label">{{ t('home.productLabel') }}</span>
           <h3>{{ primaryName }}</h3>
           <p>{{ t('home.productDesc') }}</p>
@@ -420,7 +445,7 @@ onMounted(load)
         </article>
 
         <div class="stack">
-          <article class="mini mini--green">
+          <article class="mini mini--green reveal" style="--i: 7">
             <div class="mini__bar"></div>
             <span class="mini__icon" aria-hidden="true">
               <svg
@@ -440,7 +465,7 @@ onMounted(load)
             <p>{{ t('home.miniGreenDesc') }}</p>
           </article>
 
-          <article class="mini mini--amber">
+          <article class="mini mini--amber reveal" style="--i: 8">
             <div class="mini__bar"></div>
             <span class="mini__icon" aria-hidden="true">
               <svg
@@ -491,6 +516,15 @@ onMounted(load)
   --home-caption: clamp(12px, 1.56vh, 16px);
 }
 
+/* 首页节奏比默认快一档：一屏内容在 1 秒内全部到位 */
+.home .reveal {
+  animation-duration: var(--dur-3);
+}
+
+.home .line-mask > * {
+  animation-duration: var(--dur-4);
+}
+
 .hero {
   flex: 1 1 auto;
   display: grid;
@@ -504,10 +538,17 @@ onMounted(load)
 .hero__title {
   margin: 0;
   font-size: var(--home-title);
-  line-height: 1.03;
+  line-height: 1.04;
   font-weight: 900;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.035em;
   color: var(--ink);
+}
+
+/* 英文标题直接用品牌字体（Bricolage）：拉丁字形比系统黑体更有辨识度 */
+.home--en .hero__title {
+  font-family: var(--font-brand);
+  font-weight: 700;
+  letter-spacing: -0.045em;
 }
 
 /* 英文比中文长：降一档字号，并把文字列放宽一点，保持扉页的两行节奏 */
@@ -519,19 +560,22 @@ onMounted(load)
   font-size: var(--home-title-en);
 }
 
+/* 标题句点：主色圆角小方块，呼吸闪烁 */
 .hero__dot {
   display: inline-block;
   width: 14px;
-  height: 21px;
-  margin-left: 9px;
+  height: 14px;
+  margin-left: 12px;
   vertical-align: 3px;
+  border-radius: 4px;
   background: var(--red);
 }
 
 .hero__lead {
   margin: var(--home-gap-lg) 0 0;
   font-size: var(--home-lead-size);
-  line-height: 1.95;
+  line-height: 1.8;
+  letter-spacing: 0.005em;
   color: var(--ink-soft);
 }
 
@@ -543,44 +587,64 @@ onMounted(load)
 .hero__actions {
   display: flex;
   align-items: center;
-  gap: 34px;
+  gap: 28px;
   margin-top: var(--home-gap-lg);
 }
 
+/* 次行动点：下划线从左划出，比常驻下划线安静 */
 .hero__link {
-  font-size: 18px;
+  position: relative;
+  font-size: 16px;
+  font-weight: 600;
   color: var(--ink);
-  text-decoration: none;
 }
 
-.hero__link:hover {
-  color: var(--accent-text);
+.hero__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent-text);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-2) var(--ease-out);
 }
 
-/* 原型 01 的按钮：52px 高、3px 圆角、主色描边，不做全站像素硬阴影 */
+.hero__link:hover::after {
+  transform: scaleX(1);
+}
+
+/* 行动点：胶囊按钮，细描边 + 分层柔影，悬停轻抬 */
 .hero__actions .btn,
 .product .btn {
   height: clamp(44px, 5.08vh, 52px);
-  padding: 0 26px;
-  border-color: var(--red);
-  border-radius: 3px;
+  padding: 0 28px;
+  border: 1px solid var(--btn-primary-border);
+  border-radius: 999px;
   font-family: var(--font-ui);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   text-transform: none;
-  box-shadow: none;
-}
-
-.hero__actions .btn--primary,
-.product .btn--primary {
-  box-shadow: 3px 3px 0 var(--ink-a28);
+  color: var(--btn-primary-ink);
+  background: var(--btn-primary-bg);
+  box-shadow: var(--shadow-2);
 }
 
 .hero__actions .btn:hover,
 .product .btn:hover {
+  transform: translate3d(0, -2px, 0);
+  background: var(--btn-primary-bg-hover);
+  box-shadow: var(--shadow-3);
+}
+
+.hero__actions .btn:active,
+.product .btn:active {
   transform: none;
-  box-shadow: 3px 3px 0 var(--ink-a28);
+  box-shadow: var(--shadow-1);
 }
 
 .hero__art {
@@ -603,22 +667,24 @@ onMounted(load)
   align-self: stretch;
   margin-top: clamp(4px, 0.78vh, 8px);
   text-align: center;
+  font-family: var(--font-code);
   font-size: var(--home-caption);
-  letter-spacing: 0.16em;
-  color: var(--ink-soft);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
 }
 
 .v3-mono {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
+  font-family: var(--font-code);
+  font-size: 12px;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
 /* 通栏分隔线：从版心里溢到窗口两边 */
 .hero-rule {
   border: 0;
-  border-top: 1px solid var(--ink-a28);
+  border-top: 1px solid var(--ink-a22);
   margin: 0;
   margin-inline: calc(50% - 50vw);
 }
@@ -638,7 +704,7 @@ onMounted(load)
   font-size: var(--home-heading);
   line-height: 1.1;
   font-weight: 900;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.025em;
   color: var(--ink);
 }
 
@@ -658,63 +724,74 @@ onMounted(load)
   align-items: stretch;
 }
 
+/* 纸卡 hover：抬起 3px、影子拉开，掌机插画跟着摆正 */
+.product,
+.mini {
+  transition:
+    transform var(--dur-2) var(--ease-spring),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+
 .product {
   position: relative;
+  overflow: hidden;
   background: var(--card);
   border: 1px solid var(--ink-a22);
-  border-radius: 3px;
-  box-shadow: 14px 16px 24px var(--ink-a14);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
   min-height: var(--home-card-min);
   padding: clamp(14px, 2.93vh, 30px) clamp(18px, 3.32vh, 34px) clamp(12px, 2.73vh, 28px);
 }
 
-.product__tape {
-  position: absolute;
-  top: -1px;
-  left: -1px;
-  width: 44%;
-  height: 11px;
-  background: var(--red);
-  clip-path: polygon(0 0, 100% 0, 93% 100%, 0 100%);
+.product:hover {
+  transform: translate3d(0, -4px, 0);
+  box-shadow: var(--shadow-3);
 }
 
-.product__fold {
+.product:hover .product__art {
+  transform: rotate(0deg) translate3d(0, -6px, 0);
+}
+
+.mini:hover {
+  transform: translate3d(0, -4px, 0);
+  box-shadow: var(--shadow-3);
+}
+
+/* 顶部主色短线：原本是一段胶带，现在是卡片左上角的一道索引线 */
+.product__tape {
   position: absolute;
-  top: -1px;
-  right: -1px;
-  width: 46px;
-  height: 46px;
-  background: linear-gradient(
-    225deg,
-    var(--paper) 0 49.4%,
-    var(--ink-a22) 50%,
-    var(--card) 51% 100%
-  );
-  clip-path: polygon(100% 0, 100% 100%, 0 0);
-  border-top-right-radius: 3px;
-  filter: drop-shadow(-2px 2px 2px var(--ink-a14));
+  top: 0;
+  left: clamp(18px, 3.32vh, 34px);
+  width: 64px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--red);
 }
 
 .product__label {
   display: block;
   margin-top: 6px;
+  font-family: var(--font-code);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--accent-text);
-  font-size: 13px;
-  letter-spacing: 0.1em;
 }
 
 .product h3 {
   margin: 8px 0 0;
+  font-family: var(--font-brand);
   font-size: var(--home-heading);
-  line-height: 1.05;
-  font-weight: 900;
-  letter-spacing: 0.005em;
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   color: var(--ink);
 }
 
 .product p {
   margin: clamp(8px, 1.17vh, 12px) 0 0;
   font-size: clamp(14px, 1.56vh, 16px);
+  line-height: 1.7;
   color: var(--ink-soft);
   max-width: 16em;
 }
@@ -727,20 +804,20 @@ onMounted(load)
 }
 
 .product__tags span {
-  padding: clamp(2px, 0.39vh, 4px) 12px;
-  border: 1px solid var(--ink-a30);
-  border-radius: 2px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  padding: 3px 10px;
+  border: 1px solid var(--ink-a22);
+  border-radius: 999px;
+  font-family: var(--font-code);
+  font-size: 12px;
+  letter-spacing: 0.02em;
   color: var(--ink-soft);
-  background: var(--sheen-strong);
+  background: var(--paper-2);
 }
 
 .product .btn {
   margin-top: clamp(12px, 1.76vh, 18px);
   padding: 13px 24px;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .product__status {
@@ -766,6 +843,7 @@ onMounted(load)
   transform: rotate(-2deg);
   pointer-events: none;
   filter: drop-shadow(10px 14px 18px var(--ink-a28));
+  transition: transform var(--dur-3) var(--ease-spring);
 }
 
 .product__art svg {
@@ -782,30 +860,33 @@ onMounted(load)
   display: flex;
   flex-direction: column;
   position: relative;
+  overflow: hidden;
   background: var(--card);
   border: 1px solid var(--ink-a22);
-  border-radius: 3px;
-  box-shadow: 10px 12px 20px var(--ink-a12);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
   padding: clamp(12px, 2.34vh, 24px) clamp(12px, 2.34vh, 24px) clamp(10px, 2.15vh, 22px);
 }
 
+/* 顶部状态线：细、贴边、通栏 */
 .mini__bar {
   position: absolute;
-  top: -1px;
-  left: -1px;
-  right: -1px;
-  height: 7px;
-  border-radius: 3px 3px 0 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
 }
 
 .mini--green .mini__bar {
-  background:
-    repeating-linear-gradient(90deg, var(--sheen) 0 5px, transparent 5px 12px), var(--teal);
+  background: linear-gradient(90deg, var(--teal), var(--teal-line));
 }
 
 .mini--amber .mini__bar {
-  background:
-    repeating-linear-gradient(90deg, var(--sheen) 0 5px, transparent 5px 12px), var(--amber);
+  background: linear-gradient(
+    90deg,
+    var(--amber),
+    color-mix(in srgb, var(--amber) 55%, var(--ink))
+  );
 }
 
 .mini__icon {
@@ -813,36 +894,38 @@ onMounted(load)
   height: clamp(44px, 5.08vh, 52px);
   display: grid;
   place-items: center;
-  border-radius: 3px;
+  border-radius: 14px;
   margin-top: 4px;
 }
 
 .mini--green .mini__icon {
   background: var(--mini-green-bg);
   color: var(--mini-green-ink);
-  box-shadow: 0 0 0 2px var(--mini-green-line);
+  box-shadow: inset 0 0 0 1px var(--mini-green-line);
 }
 
 .mini--amber .mini__icon {
   background: var(--mini-amber-bg);
   color: var(--mini-amber-ink);
-  box-shadow: 0 0 0 2px var(--mini-amber-line);
+  box-shadow: inset 0 0 0 1px var(--mini-amber-line);
 }
 
 .mini__state {
   display: block;
   margin-top: clamp(12px, 2.54vh, 26px);
-  font-size: 13.5px;
-  font-weight: 700;
+  font-family: var(--font-code);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--accent-text);
-  letter-spacing: 0.04em;
 }
 
 .mini h4 {
   margin: 10px 0 0;
   font-size: clamp(17px, 2.05vh, 21px);
-  font-weight: 900;
-  letter-spacing: 0.02em;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   color: var(--ink);
 }
 
@@ -870,11 +953,11 @@ onMounted(load)
   }
 
   .hero__title {
-    font-size: 62px;
+    font-size: clamp(44px, 11vw, 62px);
   }
 
   .home--en .hero__title {
-    font-size: 54px;
+    font-size: clamp(38px, 10vw, 54px);
   }
 
   .shelf__grid {
@@ -891,6 +974,22 @@ onMounted(load)
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero__actions {
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  .hero__actions .btn {
+    width: 100%;
+  }
+
+  .hero__art {
+    align-self: center;
+    align-items: center;
   }
 }
 </style>

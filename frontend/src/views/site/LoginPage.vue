@@ -467,12 +467,12 @@ async function submit() {
   align-items: center;
   padding: 72px 24px;
   background-color: var(--paper);
-  background-image:
-    var(--obj-login-texture),
-    repeating-linear-gradient(to bottom, var(--scan) 0 1px, transparent 1px 4px);
-  background-size:
-    300px 300px,
-    100% 4px;
+  /* 纸面上一团极淡的主色晕，其余留白；不再铺网点与贴纸暗纹 */
+  background-image: radial-gradient(
+    ellipse 70% 60% at 50% 42%,
+    var(--accent-soft) 0%,
+    transparent 72%
+  );
 }
 
 .login-side {
@@ -525,17 +525,30 @@ async function submit() {
   height: 44px;
   padding: 9px;
   flex: none;
-  border: 2px solid var(--red);
+  border: 1px solid var(--ink-a28);
   border-radius: 12px;
-  background: transparent;
+  background: var(--card);
   color: var(--accent-text);
+  transition:
+    border-color var(--dur-2) var(--ease-in-out),
+    transform var(--dur-2) var(--ease-spring);
+}
+
+.login-tab:hover {
+  border-color: var(--accent-text);
+  transform: translate3d(0, -2px, 0);
 }
 
 /* 当前选中的方式：实心主色圆标（深色下按 D087 降级为淡绿底 + 白字） */
 .login-tab.is-on svg {
   background: var(--red);
-  color: var(--paper);
+  color: var(--on-accent);
   border-radius: 999px;
+  box-shadow: var(--shadow-1);
+}
+
+.login-tab.is-on {
+  border-color: var(--red);
 }
 
 /* 未选中的方式描边变淡，但照样可点：四种方式后端都已上线 */
@@ -567,29 +580,30 @@ async function submit() {
 /* 语言切换：登录页没有页头，这里单独给一份同尺寸的 46px 胶囊 */
 .lang-switch {
   display: inline-flex;
-  height: 46px;
-  border: 2px solid var(--red);
+  height: 36px;
+  border: 1px solid var(--ink-a28);
   border-radius: 999px;
   overflow: hidden;
+  background: var(--card);
 }
 
 .lang-switch__btn {
-  padding: 0 20px;
-  font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 700;
+  padding: 0 14px;
+  font-family: var(--font-code);
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
   background: transparent;
   color: var(--accent-text);
 }
 
 .lang-switch__btn + .lang-switch__btn {
-  border-left: 2px solid var(--red);
+  border-left: 1px solid var(--ink-a22);
 }
 
 .lang-switch__btn.is-on {
-  background: var(--chip-on-bg);
-  color: var(--chip-on-ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .login-card {
@@ -597,10 +611,10 @@ async function submit() {
   width: 480px;
   max-width: 100%;
   padding: 44px 44px 36px;
-  border: 2px solid var(--red);
-  border-radius: 10px;
+  border: 1px solid var(--ink-a22);
+  border-radius: var(--radius-xl);
   background: var(--card);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-3);
   text-align: center;
 }
 
@@ -619,10 +633,10 @@ async function submit() {
 
 /* 像素字只在 12 的整数倍字号下锐利，原型写 58px，这里取 60px（12×5） */
 .login-card__brand {
-  font-family: var(--font-display);
-  font-size: 60px;
-  font-weight: 400;
-  letter-spacing: 0;
+  font-family: var(--font-brand);
+  font-size: 46px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
   line-height: 1.1;
   color: var(--ink);
 }
@@ -653,22 +667,35 @@ async function submit() {
   width: 32px;
   height: 32px;
   padding: 7px;
-  border: 2px solid var(--red);
+  border: 1px solid var(--ink-a22);
   border-radius: 999px;
-  background: var(--card);
+  background: var(--paper-2);
   color: var(--accent-text);
 }
 
 .input-icon .input {
   width: 100%;
-  height: 56px;
+  height: 54px;
   padding-left: 58px;
   padding-right: 48px;
-  border: 1.5px solid var(--red);
-  border-radius: 6px;
-  background: var(--card);
+  border: 1px solid var(--ink-a28);
+  border-radius: var(--radius-md);
+  background: var(--field);
   color: var(--ink);
   font-size: 15px;
+  transition:
+    border-color var(--dur-2) var(--ease-in-out),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+
+.input-icon .input:hover {
+  border-color: var(--ink-faint);
+}
+
+.input-icon .input:focus,
+.input-icon .input:focus-visible {
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
 .input-icon .input::placeholder {
@@ -676,8 +703,7 @@ async function submit() {
 }
 
 .input-icon .input:focus {
-  outline: 3px solid var(--amber);
-  outline-offset: 1px;
+  outline: none;
 }
 
 .input-icon__tail {
@@ -712,10 +738,10 @@ async function submit() {
 }
 
 .login-code__send {
-  height: 56px;
+  height: 54px;
   padding: 0 16px;
-  border: 1.5px solid var(--red);
-  border-radius: 6px;
+  border: 1px solid var(--ink-a28);
+  border-radius: var(--radius-md);
   background: var(--card);
   color: var(--accent-text);
   font-family: var(--font-ui);
@@ -755,29 +781,30 @@ async function submit() {
 /* 原型登录按钮 56px 高、8px 圆角，不做全站的像素硬阴影 */
 .login-actions .btn {
   width: 100%;
-  height: 56px;
+  height: 54px;
   padding: 0;
-  border-color: var(--red);
-  border-radius: 8px;
+  border: 1px solid var(--ink-a28);
+  border-radius: 999px;
   font-family: var(--font-ui);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   text-transform: none;
-  box-shadow: none;
+  box-shadow: var(--shadow-1);
 }
 
 .login-actions .btn--primary {
-  box-shadow: 3px 3px 0 var(--ink-a28);
+  border-color: var(--btn-primary-border);
+  box-shadow: var(--shadow-2);
 }
 
 .login-actions .btn:hover {
-  transform: none;
-  box-shadow: none;
+  transform: translate3d(0, -1px, 0);
+  box-shadow: var(--shadow-2);
 }
 
 .login-actions .btn--primary:hover {
-  box-shadow: 3px 3px 0 var(--ink-a28);
+  box-shadow: var(--shadow-3);
 }
 
 .login-actions .btn:disabled {
@@ -806,8 +833,8 @@ async function submit() {
   width: 18px;
   height: 18px;
   margin: 0;
-  border: 1.5px solid var(--red);
-  border-radius: 3px;
+  border: 1px solid var(--ink-a28);
+  border-radius: 5px;
   background: var(--card);
   position: relative;
   cursor: pointer;
@@ -863,7 +890,7 @@ async function submit() {
   bottom: 44px;
   left: 50%;
   transform: translateX(-50%);
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: 11px;
   letter-spacing: 0.08em;
   color: var(--ink-soft);

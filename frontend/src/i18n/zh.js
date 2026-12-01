@@ -45,6 +45,13 @@ export default {
     noSoftware: '软件正在上架中。',
   },
   software: {
+    // 列表页（/software）：扉页式标题 + 货架（SoftwareShelf）
+    shelfIndex: '02 / Shelf',
+    shelfHint: '拖动货架或用方向键切换，点击卡带查看详情。',
+    shelfPrev: '上一款',
+    shelfNext: '下一款',
+    shelfClose: '收起',
+    indexTitle: '全部软件',
     back: '返回全部软件',
     overview: '简介',
     features: '功能特性',

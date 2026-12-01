@@ -240,9 +240,49 @@
   --hd-radius-sm: 6px;
   --hd-border: 2px;
 
-  /* 与 M0b 原型校准：版心 1312px、页头 90px */
-  --header-h: 90px;
+  /* 版心 1312px；页头 72px（公开站）。后台不读这个值 */
+  --header-h: 72px;
   --container: 1312px;
+
+  /* ---------- 现代编辑感：圆角与层次 ----------
+     像素硬影（--shadow-pixel-*）只留给登录／注册这类原型复刻页；
+     公开站其余页面一律走下面这套「细描边 + 分层柔影」。 */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 28px;
+  --shadow-1: 0 1px 2px var(--ink-a12);
+  --shadow-2: 0 2px 6px -2px var(--ink-a12), 0 14px 36px -14px var(--ink-a22);
+  --shadow-3: 0 4px 14px -4px var(--ink-a14), 0 36px 72px -28px var(--ink-a30);
+
+  /* 公开站专用字体：后台仍读 --font-ui / --font-mono，别把这两行并回去。
+     Bricolage Grotesque 只带拉丁与数字，中文回落到系统黑体；
+     Spline Sans Mono 给编号、标签、元信息，比系统等宽更有辨识度。 */
+  --font-brand: 'Bricolage Grotesque Variable', var(--font-ui);
+  --font-code: 'Spline Sans Mono Variable', var(--font-mono);
+
+  /* ---------- 动效与层级（主题无关，全站只在这里定节奏） ----------
+     页面与组件只写 var(--ease-*) / var(--dur-*)，不散落 cubic-bezier 字面量：
+     想让全站「快一点」或「钝一点」，改这两行就够了。 */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-1: 140ms; /* 按压、hover 这类即时反馈 */
+  --dur-2: 260ms; /* 常规状态切换 */
+  --dur-3: 520ms; /* 区块进场 */
+  --dur-4: 900ms; /* 大位移：货架吸附、页面转场 */
+
+  --z-header: 50;
+  --z-drawer: 45;
+  --z-overlay: 80;
+  --z-toast: 90;
+
+  /* 间距四拍：小间距用 --space-1，区块之间用 --space-3/4 */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 32px;
+  --space-4: 64px;
 }
 
 /* ============================================================

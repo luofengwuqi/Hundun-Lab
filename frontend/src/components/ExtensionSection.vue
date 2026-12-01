@@ -69,7 +69,7 @@ watch(() => props.slug, load)
     <div class="ext__head">
       <div>
         <h2 class="ext__title">
-          {{ t('extension.title') }}<span class="ext__bullet" aria-hidden="true"></span>
+          <span class="ext__bullet" aria-hidden="true"></span>{{ t('extension.title') }}
         </h2>
         <p class="ext__sub">{{ t('extension.sectionLead') }}</p>
       </div>
@@ -127,10 +127,11 @@ watch(() => props.slug, load)
 </template>
 
 <style scoped>
+/* 与 SoftwarePage 的 .block 同一套区块语言：细分隔线 + 标题，编号方块在标题前 */
 .ext {
-  margin-top: 56px;
-  padding-top: 40px;
-  border-top: 2px solid var(--line);
+  margin-top: clamp(40px, 6vh, 72px);
+  padding-top: 18px;
+  border-top: 1px solid var(--ink-a28);
 }
 
 .ext__head {
@@ -143,25 +144,31 @@ watch(() => props.slug, load)
 }
 
 .ext__title {
-  font-size: clamp(22px, 3vw, 30px);
+  font-family: var(--font-brand);
+  font-size: clamp(26px, 2.6vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--ink);
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: baseline;
+  gap: 18px;
 }
 
-/* 分区标题前的像素方块，与 .section-title 同一语言 */
+/* 标题前的主色方块：其他区块这里是两位编号，扩展分区没有序号就用方块占位 */
 .ext__bullet {
-  width: 10px;
-  height: 10px;
+  width: 13px;
+  height: 13px;
   background: var(--red);
-  box-shadow: 0 0 0 2px var(--ink);
   flex: none;
+  transform: translateY(-1px);
 }
 
 .ext__sub {
-  margin-top: 8px;
+  margin-top: 10px;
   max-width: 62ch;
-  font-size: 14px;
+  font-size: 15px;
+  line-height: 1.75;
   color: var(--ink-soft);
 }
 
@@ -171,24 +178,25 @@ watch(() => props.slug, load)
   gap: 18px;
 }
 
+/* 纸卡：与详情页的特性卡同一副长相（1px 描边 + 柔影），hover 弹起 */
 .ext-card {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 18px 18px 14px;
+  padding: 20px 20px 16px;
   background: var(--card);
-  border: 2px solid var(--line);
-  box-shadow: var(--shadow-pixel-sm);
-  border-radius: var(--radius);
+  border: 1px solid var(--ink-a22);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
   color: inherit;
   transition:
-    transform 0.16s ease,
-    box-shadow 0.16s ease;
+    transform var(--dur-2) var(--ease-spring),
+    box-shadow var(--dur-2) var(--ease-out);
 }
 
 .ext-card:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: var(--shadow-pixel);
+  transform: translate3d(0, -4px, 0);
+  box-shadow: var(--shadow-3);
 }
 
 .ext-card__top {
@@ -209,7 +217,7 @@ watch(() => props.slug, load)
   border: 2px solid var(--line);
   border-radius: 8px;
   background: var(--paper-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-weight: 700;
   font-size: 20px;
 }
@@ -217,7 +225,7 @@ watch(() => props.slug, load)
 .ext-card__badge {
   padding: 2px 8px;
   border: 1.5px solid var(--tag-line);
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -232,7 +240,7 @@ watch(() => props.slug, load)
 }
 
 .ext-card__author {
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: 12px;
   color: var(--accent-text);
 }
@@ -252,7 +260,7 @@ watch(() => props.slug, load)
   margin-top: 8px;
   padding-top: 10px;
   border-top: 1px dashed var(--line-faint);
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: 12px;
   color: var(--ink-faint);
 }

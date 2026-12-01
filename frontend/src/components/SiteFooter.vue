@@ -27,8 +27,8 @@ const repoUrl = 'https://github.com/luofengwuqi/Hundun-Lab'
 <style scoped>
 .foot {
   margin-top: auto;
-  border-top: 1px solid var(--ink-a28);
-  padding: 13px 0 15px;
+  border-top: 1px solid var(--ink-a22);
+  padding: 18px 0 20px;
 }
 
 .foot__inner {
@@ -41,22 +41,25 @@ const repoUrl = 'https://github.com/luofengwuqi/Hundun-Lab'
 .foot__left {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 8px;
   font-size: 13px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
   color: var(--ink-soft);
 }
 
 .foot__left b {
+  font-family: var(--font-brand);
+  font-size: 14px;
   color: var(--ink);
-  letter-spacing: 0.12em;
+  letter-spacing: 0.02em;
 }
 
 .foot__source {
   margin-left: 10px;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-code);
+  font-size: 12px;
   color: var(--ink-faint);
+  transition: color var(--dur-1) var(--ease-out);
 }
 
 .foot__source:hover {
@@ -83,6 +86,7 @@ const repoUrl = 'https://github.com/luofengwuqi/Hundun-Lab'
 .foot__squares i {
   width: 6px;
   height: 6px;
+  border-radius: 2px;
   background: var(--red);
 }
 

@@ -29,28 +29,35 @@ const { theme, toggleTheme } = useTheme()
 </template>
 
 <style scoped>
-/* 与原型 .icon-btn 对齐：46px 圆按钮、主色描边、透明底 */
+/* 36px 圆按钮：与页头的语言切换同高，细描边 + 悬停轻抬 */
 .theme-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 46px;
+  width: 36px;
+  height: 36px;
   flex: none;
   padding: 0;
-  border: 2px solid var(--red);
+  border: 1px solid var(--ink-a28);
   border-radius: 999px;
-  background: transparent;
-  color: var(--accent-text);
+  background: var(--card);
+  color: var(--ink);
   cursor: pointer;
+  transition:
+    background-color var(--dur-2) var(--ease-in-out),
+    color var(--dur-2) var(--ease-in-out),
+    transform var(--dur-2) var(--ease-spring),
+    border-color var(--dur-2) var(--ease-in-out);
 }
 
 .theme-btn:hover {
-  background: var(--accent-soft);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+  transform: rotate(-18deg);
 }
 
 .theme-btn svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
 }
 </style>
